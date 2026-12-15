@@ -11,7 +11,7 @@ import java.util.Date;
 public class JwtService {
 
     private static final String SECRET_KEY =
-        System.getenv("$newSecret");
+        System.getenv("JWT_SECRET");
 
     private static final long EXPIRATION_TIME =
             1000 * 60 * 60 * 24; // 24 hours
