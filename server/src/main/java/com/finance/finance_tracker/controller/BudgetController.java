@@ -13,7 +13,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/budgets")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "https://finance-flow-seven-theta.vercel.app"
+})
 public class BudgetController {
 
     private final BudgetRepository repository;
@@ -22,14 +25,12 @@ public class BudgetController {
         this.repository = repository;
     }
 
-    // Get all budgets of the logged-in user
     @GetMapping
     public List<Budget> getBudgets(Authentication authentication) {
         String userEmail = authentication.getName();
         return repository.findByUserEmail(userEmail);
     }
 
-    // Add a new budget
     @PostMapping
     public ResponseEntity<?> addBudget(
             @RequestBody Budget budget,
@@ -42,6 +43,7 @@ public class BudgetController {
             budget.getCategory().isBlank() ||
             budget.getMonth() == null ||
             !budget.getMonth().matches("\\d{4}-\\d{2}")) {
+
             return ResponseEntity.badRequest()
                     .body("Enter a valid category, positive amount and month (YYYY-MM).");
         }
@@ -49,6 +51,7 @@ public class BudgetController {
         if (repository.findByUserEmailAndCategoryAndMonth(
                 userEmail, budget.getCategory(), budget.getMonth()
         ).isPresent()) {
+
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body("A budget already exists for this category and month.");
         }
@@ -58,7 +61,6 @@ public class BudgetController {
         return ResponseEntity.ok(repository.save(budget));
     }
 
-    // Delete a budget
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteBudget(
             @PathVariable String id,

@@ -13,7 +13,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/transactions")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "https://finance-flow-seven-theta.vercel.app"
+})
 public class TransactionController {
 
     private final TransactionRepository repository;
@@ -22,20 +25,17 @@ public class TransactionController {
         this.repository = repository;
     }
 
-    // Add a new transaction
     @PostMapping
     public Transaction addTransaction(
             @RequestBody Transaction transaction,
             Authentication authentication) {
 
         String userEmail = authentication.getName();
-
         transaction.setUserEmail(userEmail);
 
         return repository.save(transaction);
     }
 
-    // Get transactions belonging to the logged-in user
     @GetMapping
     public List<Transaction> getAllTransactions(
             Authentication authentication) {
@@ -45,7 +45,6 @@ public class TransactionController {
         return repository.findByUserEmail(userEmail);
     }
 
-    // Update a transaction only if it belongs to the logged-in user
     @PutMapping("/{id}")
     public Transaction updateTransaction(
             @PathVariable String id,
@@ -76,7 +75,6 @@ public class TransactionController {
         return repository.save(existingTransaction);
     }
 
-    // Delete a transaction only if it belongs to the logged-in user
     @DeleteMapping("/{id}")
     public String deleteTransaction(
             @PathVariable String id,
